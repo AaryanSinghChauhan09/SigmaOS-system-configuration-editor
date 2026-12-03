@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-system-configuration-editor: system configuration editor component model.
 //!
 //! Real implementation: editors, events, validation, deterministic storage.

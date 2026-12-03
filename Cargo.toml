@@ -2,7 +2,7 @@
 name = "SigmaOS-system-configuration-editor"
 version = "0.1.0"
 edition = "2021"
-license = "Apache-2.0"
+license = "GPL-3.0-or-later"
 description = "SigmaOS system-configuration-editor component - system_utilities"
 
 [lib]
