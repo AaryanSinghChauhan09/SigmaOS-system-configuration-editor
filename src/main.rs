@@ -1,164 +1,132 @@
-//! SigmaOS-system-configuration-editor — CLI over the persistent editor store.
-//!
-//! Commands:
-//!   editor add <id> <name> [kind] [detail]
-//!   editor list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_SYSTEM_CONFIGURATION_EDITOR_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/system-configuration-editor.db`.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-system-configuration-editor — config file CLI.
 
-use std::path::PathBuf;
+use std::path::Path;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use system_configuration_editor::{Editor, Event, SystemConfigurationEditor};
-
-fn fail(msg: impl std::fmt::Display) -> ExitCode {
-    eprintln!("sigmaos-system-configuration-editor: {msg}");
-    ExitCode::FAILURE
-}
+use system_configuration_editor as lib;
 
 fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-system-configuration-editor [--store PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 editor add <id> <name> [kind] [detail]\n\
-         \x20 editor list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
-    );
+    eprintln!("usage: sigmaos-system-configuration-editor <cmd> <file> [args]");
+    eprintln!("  get <file> <section> <key>   print a value");
+    eprintln!("  set <file> <section> <key> <value> [--backup]");
+    eprintln!("  del <file> <section> <key> [--backup]");
+    eprintln!("  list <file> [section]       list keys (or one section)");
+    eprintln!("  sections <file>             list sections");
+    eprintln!("  validate <file>             check for duplicates/errors");
     std::process::exit(2);
-}
-
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_SYSTEM_CONFIGURATION_EDITOR_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/system-configuration-editor.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME").ok().map(|h| {
-                PathBuf::from(h).join(".local/state/sigmaos/system-configuration-editor.db")
-            })
-        })
-        .unwrap_or_else(|| PathBuf::from("system-configuration-editor.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
-    }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|a| a == "--help" || a == "-h") {
+    if args.len() < 2 {
         usage();
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
-    };
-    let mut store = match SystemConfigurationEditor::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
+    let cmd = args[0].as_str();
+    let file = Path::new(&args[1]);
+    let backup = args.iter().any(|a| a == "--backup");
 
-    let mut dirty = false;
     match cmd {
-        "editor" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_editor(Editor {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+        "get" if args.len() == 4 => match lib::Document::load(file) {
+            Ok(d) => match d.get(&args[2], &args[3]) {
+                Some(v) => {
+                    println!("{v}");
+                    ExitCode::SUCCESS
                 }
+                None => ExitCode::FAILURE,
+            },
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
             }
-            Some("list") => {
-                for it in store.editors() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
-            }
-            _ => usage(),
         },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+        "set" if args.len() >= 5 => match lib::Document::load(file) {
+            Ok(mut d) => match d.set(&args[2], &args[3], &args[4]) {
+                Ok(()) => match d.save(backup) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(e) => {
+                        eprintln!("save error: {e}");
+                        ExitCode::FAILURE
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    ExitCode::FAILURE
                 }
+            },
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
             }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
         },
-        "stats" => {
-            println!("editors: {}", store.editor_count());
-            println!("events: {}", store.event_count());
-        }
+        "del" if args.len() >= 4 => match lib::Document::load(file) {
+            Ok(mut d) => {
+                if d.delete(&args[2], &args[3]) {
+                    match d.save(backup) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(e) => {
+                            eprintln!("save error: {e}");
+                            ExitCode::FAILURE
+                        }
+                    }
+                } else {
+                    eprintln!("key not found");
+                    ExitCode::FAILURE
+                }
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        "list" => match lib::Document::load(file) {
+            Ok(d) => {
+                if args.len() == 3 {
+                    for (k, v) in d.section(&args[2]) {
+                        println!("{k} = {v}");
+                    }
+                } else {
+                    for s in d.sections() {
+                        println!("[{s}]");
+                        for (k, v) in d.section(s) {
+                            println!("  {k} = {v}");
+                        }
+                    }
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        "sections" => match lib::Document::load(file) {
+            Ok(d) => {
+                for s in d.sections() {
+                    println!("{s}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
+            }
+        },
+        "validate" => match lib::Document::load(file) {
+            Ok(d) => match d.validate() {
+                Ok(()) => {
+                    println!("ok");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("invalid: {e}");
+                    ExitCode::FAILURE
+                }
+            },
+            Err(e) => {
+                eprintln!("error: {e}");
+                ExitCode::FAILURE
+            }
+        },
         _ => usage(),
     }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
-        }
-    }
-    ExitCode::SUCCESS
 }
