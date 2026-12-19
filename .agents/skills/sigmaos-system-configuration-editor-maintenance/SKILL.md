@@ -1,6 +1,6 @@
 ---
 name: sigmaos-system-configuration-editor-maintenance
-description: Maintain SigmaOS-system-configuration-editor (system): System Configuration Editor
+description: "Maintain SigmaOS-system-configuration-editor (system): System Configuration Editor"
 ---
 
 # SigmaOS-system-configuration-editor Maintenance & Parity Skill
