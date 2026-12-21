@@ -7,7 +7,7 @@ description = "System Configuration Editor"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-system-configuration-editor"]
 depends_on = []
 
 [maturity]
