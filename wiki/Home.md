@@ -4,7 +4,7 @@ System Configuration Editor
 
 ## Overview
 
-`SigmaOS-system-configuration-editor` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-system-configuration-editor` — System Configuration Editor. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
