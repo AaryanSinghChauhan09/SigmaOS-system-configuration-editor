@@ -1,10 +1,10 @@
 # SigmaOS-system-configuration-editor
 
-System Configuration Editor
+System configuration editor — structured config file editing
 
 ## Overview
 
-`SigmaOS-system-configuration-editor` — System Configuration Editor. It follows the fleet-wide
+`SigmaOS-system-configuration-editor` — System configuration editor — structured config file editing. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

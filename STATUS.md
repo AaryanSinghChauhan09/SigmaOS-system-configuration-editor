@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** System Configuration Editor
+- **Description:** System configuration editor — structured config file editing
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-system-configuration-editor` · Version `0.1.0` · Kind `system_utilities` · Category `System Utilities`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

@@ -3,7 +3,7 @@ name = "SigmaOS-system-configuration-editor"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "System Configuration Editor"
+description = "System configuration editor — structured config file editing"
 upstream = []
 
 [contract]

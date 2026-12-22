@@ -1,6 +1,6 @@
 # SigmaOS-system-configuration-editor
 
-- **Description:** System Configuration Editor
+- **Description:** System configuration editor — structured config file editing
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~630 non-empty LOC
 - **Tests:** `tests/` present

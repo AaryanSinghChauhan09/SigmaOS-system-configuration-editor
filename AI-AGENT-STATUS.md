@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-system-configuration-editor
-- **Description:** System Configuration Editor
+- **Description:** System configuration editor — structured config file editing
 - **Implementation:** Rust — 3 source file(s), ~640 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3

@@ -1,6 +1,6 @@
 # SigmaOS-system-configuration-editor Component Wiki
 
-System Configuration Editor
+System configuration editor — structured config file editing
 
 ## Component contract
 
