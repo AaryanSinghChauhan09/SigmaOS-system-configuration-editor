@@ -4,7 +4,7 @@ System Configuration Editor
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-system-configuration-editor`
 - **Maturity:** Implemented
 - **Language:** rust
 
