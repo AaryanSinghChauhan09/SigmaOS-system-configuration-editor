@@ -3,7 +3,7 @@ name = "SigmaOS-system-configuration-editor"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS system-configuration-editor component - system_utilities"
+description = "System configuration editor — structured config file editing"
 
 [lib]
 name = "system_configuration_editor"
